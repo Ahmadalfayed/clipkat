@@ -66,7 +66,8 @@ function renderLegalFoot(view, hide) {
 function renderDemoNotice() {
   let el = document.getElementById('demoNotice');
   const app = $('#app');
-  if (sessionStorage.getItem('ck:noticeHidden')) { el?.remove(); app?.classList.remove('has-demo'); return; }
+  // النسخة الحقيقية (خادم) لا تعرض شارة «نسخة تجريبية» — تبدو للزوار ومراجعي AdSense كموقع غير مكتمل
+  if (api.mode !== 'local' || sessionStorage.getItem('ck:noticeHidden')) { el?.remove(); app?.classList.remove('has-demo'); return; }
   if (!el) { el = document.createElement('div'); el.id = 'demoNotice'; el.setAttribute('role', 'note'); app.append(el); }
   app.classList.add('has-demo');
   el.innerHTML = `<span>${esc(t(api.mode !== 'local' ? 'demoNoticeCloud' : 'demoNotice'))}</span><button type="button" aria-label="${esc(t('hideNotice'))}">${icon('close', { size: 12 })}</button>`;
