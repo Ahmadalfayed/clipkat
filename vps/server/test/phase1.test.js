@@ -258,7 +258,7 @@ test('privacy and terms pages are served at pretty and .html URLs and linked fro
     assert.ok(html.includes('lang="en"') && html.includes('dir="ltr"'), p);
   }
   const privacy = await (await fetch(root + '/privacy')).text();
-  for (const s of ['البريد الإلكتروني', 'اسم المستخدم', 'Google', 'صورة الملف الشخصي', 'المقاطع', 'التعليقات', 'المتاجر', 'لا تبيع', 'خادمنا', 'aaaaaaaasa2112@gmail.com', 'كوكيز', 'Deletion requests', 'We do not sell']) {
+  for (const s of ['البريد الإلكتروني', 'اسم المستخدم', 'Google', 'صورة الملف الشخصي', 'المقاطع', 'التعليقات', 'المتاجر', 'لا تبيع', 'خادمنا', 'support@clipkat.live', 'كوكيز', 'Deletion requests', 'We do not sell']) {
     assert.ok(privacy.includes(s), 'privacy missing: ' + s);
   }
   const terms = await (await fetch(root + '/terms')).text();
@@ -295,7 +295,7 @@ test('homepage SEO tags, robots, sitemap and og image are served', async () => {
     else assert.ok(html.includes(s), 'homepage missing: ' + s);
   }
   assert.ok(html.includes('<noscript>') && html.includes('منصة مقاطع فيديو قصيرة'), 'noscript intro');
-  assert.ok(html.includes('class="sr-only"'), 'crawlable intro');
+  assert.ok(html.includes('class="landing"'), 'crawlable intro');
 
   const robots = await fetch(root + '/robots.txt');
   assert.equal(robots.status, 200);

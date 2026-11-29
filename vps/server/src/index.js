@@ -16,6 +16,7 @@ import { startTranscoder } from './transcode.js';
 import { startRtc } from './rtc.js';
 import { startPromoSweeper } from './promote.js';
 import { startPushSweeper } from './push.js';
+import { buildSitePages, notFoundPage } from './site/pages.js';
 
 if (!config.jwtSecret || config.jwtSecret.length < 32) { console.error('JWT_SECRET missing or too short (>=32 chars). Run install.sh or set it in .env'); process.exit(1); }
 
@@ -67,13 +68,35 @@ app.use('/uploads', (req, res, next) => {
 });
 app.get('/vs/:p/:s', servePlayback);
 app.use('/uploads', express.static(config.uploadDir, { index: false, dotfiles: 'deny', maxAge: '7d', setHeaders: (res) => res.setHeader('X-Content-Type-Options', 'nosniff') }));
-const legalPage = (file) => (_req, res) => res.sendFile(path.join(config.webDir, file), { maxAge: '5m' });
-app.get(['/privacy', '/privacy.html'], legalPage('privacy.html'));
-app.get(['/terms', '/terms.html'], legalPage('terms.html'));
+// عنوان واحد لكل صفحة (Search Console: «نسخة طبق الأصل لم يختر المستخدم نسخة أساسية»):
+// www و http يحوّلها Caddy إلى https://clipkat.live، وهنا نوحّد المسارات المكررة بتحويل دائم 301
+const CANON_REDIRECTS = { '/index.html': '/', '/privacy.html': '/privacy', '/terms.html': '/terms', '/sitemap': '/sitemap.xml' };
+app.use((req, res, next) => {
+  if (req.method !== 'GET' && req.method !== 'HEAD') return next();
+  const qs = req.originalUrl.includes('?') ? req.originalUrl.slice(req.originalUrl.indexOf('?')) : '';
+  let p = req.path;
+  if (CANON_REDIRECTS[p]) return res.redirect(301, CANON_REDIRECTS[p] + qs);
+  // شرطة مائلة زائدة على الصفحات العامة: /about/ → /about
+  if (p.length > 1 && p.endsWith('/') && /^\/(about|help|guidelines|guides|contact|privacy|terms|video|u)(\/|$)/.test(p)) return res.redirect(301, p.replace(/\/+$/, '') + qs);
+  // اسم المستخدم بحروف كبيرة: /u/Name → /u/name
+  if (/^\/u\/[^/]*[A-Z]/.test(p)) return res.redirect(301, p.toLowerCase() + qs);
+  next();
+});
+const legalPage = (file, canon) => (_req, res) => { res.setHeader('Link', `<https://clipkat.live${canon}>; rel="canonical"`); res.sendFile(path.join(config.webDir, file), { maxAge: '5m' }); };
+app.get('/privacy', legalPage('privacy.html', '/privacy'));
+app.get('/terms', legalPage('terms.html', '/terms'));
+app.get('/', (_req, res, next) => { res.setHeader('Link', '<https://clipkat.live/>; rel="canonical"'); next(); });
+// صفحات عامة تُرسم على الخادم (من نحن، المساعدة، الإرشادات، اتصل بنا، الأدلة، المقاطع والملفات العامة، خريطة الموقع)
+app.use(buildSitePages());
 // عامل الخدمة (إشعارات الهاتف): بدون تخزين مؤقت حتى تصل تحديثاته فوراً
 app.get('/sw.js', (_req, res) => { res.setHeader('Cache-Control', 'no-cache'); res.setHeader('Service-Worker-Allowed', '/'); res.sendFile(path.join(config.webDir, 'sw.js')); });
 app.use(express.static(config.webDir, { index: 'index.html', maxAge: '5m' }));
 app.use('/api', (_req, _res, next) => next(new HttpError(404, 'notfound')));
+// صفحة 404 حقيقية (HTML + noindex) لأي مسار غير موجود — بدل إرجاع واجهة التطبيق لكل رابط
+app.use((req, res, next) => {
+  if ((req.method !== 'GET' && req.method !== 'HEAD') || req.path.startsWith('/api/') || req.path.startsWith('/uploads/')) return next();
+  res.status(404).set('Cache-Control', 'no-store').type('html').send(notFoundPage(req.path));
+});
 app.use((err, _req, res, _next) => {
   res.locals.errCode = err instanceof HttpError ? err.code : err?.type === 'entity.too.large' ? 'tooLarge' : err?.type === 'entity.parse.failed' ? 'bad' : 'server';
   if (err instanceof HttpError && /^[a-zA-Z]{1,20}$/.test(err.field || '')) res.locals.errField = err.field;

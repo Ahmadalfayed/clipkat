@@ -20,6 +20,18 @@ const routes = {
 const IMMERSIVE = new Set(['feed', 'following', 'watch', 'golive', 'live']);
 const NAV = [['feed', 'home', 'home'], ['stores', 'store', 'stores'], ['upload', 'plus', 'create'], ['inbox', 'inbox', 'inbox'], ['me', 'user', 'me']];
 
+// عنوان ورابط أساسي لكل شاشة (لا نُنشئ نسخاً مكررة من الصفحة الرئيسية لمحركات البحث)
+const ROUTE_TITLES = {
+  ar: { following: 'المتابعون', watch: 'مشاهدة مقطع', discover: 'اكتشف', tag: 'وسم', upload: 'الاستوديو — رفع مقطع', inbox: 'الصندوق', sound: 'صوت', sounds: 'مكتبة الأصوات', chat: 'المحادثات', drafts: 'المسودات', profile: 'الملف الشخصي', me: 'حسابي', login: 'تسجيل الدخول', forgot: 'استعادة كلمة المرور', reset: 'كلمة مرور جديدة', stores: 'المتاجر', store: 'متجر', rent: 'استئجار متجر', golive: 'بث مباشر', live: 'بث مباشر', coins: 'العملات', earnings: 'أرباحي', checkout: 'الدفع', dashboard: 'لوحة المتجر', admin: 'الإدارة', settings: 'الإعدادات', promote: 'ترويج مقطع', campaigns: 'حملاتي', policy: 'سياسة المتاجر' },
+  en: { following: 'Following', watch: 'Watch', discover: 'Discover', tag: 'Hashtag', upload: 'Studio — upload', inbox: 'Inbox', sound: 'Sound', sounds: 'Sound library', chat: 'Messages', drafts: 'Drafts', profile: 'Profile', me: 'My account', login: 'Sign in', forgot: 'Forgot password', reset: 'New password', stores: 'Stores', store: 'Store', rent: 'Rent a store', golive: 'Go live', live: 'Live', coins: 'Coins', earnings: 'Earnings', checkout: 'Checkout', dashboard: 'Store dashboard', admin: 'Admin', settings: 'Settings', promote: 'Promote', campaigns: 'Campaigns', policy: 'Store policy' }
+};
+function setRouteMeta(name, args) {
+  const label = (ROUTE_TITLES[lang] || ROUTE_TITLES.ar)[name];
+  document.title = label ? `${label} | ${brandName()}` : `${brandName()} — ${t('tagline')}`;
+  const canon = document.querySelector('link[rel="canonical"]');
+  if (canon) canon.href = name === 'watch' && /^[0-9a-f-]{36}$/i.test(args[0] || '') ? `https://clipkat.live/video/${args[0]}` : 'https://clipkat.live/';
+}
+
 let cleanup = null, renderId = 0, pushSynced = null;
 export const ctx = {
   me: null,
@@ -38,7 +50,8 @@ export function prefsButtons() {
   <button class="icon-btn" data-act="theme" aria-label="${esc(t('theme'))}">${icon(theme() === 'dark' ? 'sun' : 'moon', { size: 20 })}</button>`;
 }
 export const brandHTML = (size = 28) => `<span class="brand">${logoMark(size)}<span class="brand-name">${esc(brandName())}</span></span>`;
-export const legalLinksHTML = () => `<footer class="legal-foot"><a href="/privacy">${esc(t('privacyPolicy'))}</a><span aria-hidden="true">·</span><a href="/terms">${esc(t('termsOfUse'))}</a></footer>`;
+const SITE_LINKS = [['/about', 'aboutUs'], ['/guides', 'creatorGuides'], ['/help', 'helpCenter'], ['/guidelines', 'communityGuidelines'], ['/contact', 'contactUs'], ['/privacy', 'privacyPolicy'], ['/terms', 'termsOfUse']];
+export const legalLinksHTML = () => `<footer class="legal-foot">${SITE_LINKS.map(([h, k]) => `<a href="${h}">${esc(t(k))}</a>`).join('<span aria-hidden="true">·</span>')}</footer>`;
 
 function renderLegalFoot(view, hide) {
   document.getElementById('legalFoot')?.remove();
@@ -94,6 +107,7 @@ async function route() {
   cleanup = (await mod.render(el, params, ctx)) || null;
   el.querySelector('h1')?.setAttribute('tabindex', '-1');
   renderLegalFoot(view, IMMERSIVE.has(name) || name === 'login' || name === 'forgot' || name === 'reset');
+  setRouteMeta(name, params.args);
   app.classList.toggle('live-mode', name === 'golive' || name === 'live');
 }
 

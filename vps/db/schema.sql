@@ -725,3 +725,16 @@ alter table profiles add constraint profiles_ad_country_check check (ad_country 
 -- من اختار محافظة كويتية سابقاً = دولته الكويت (نحافظ على بياناته)
 update profiles set ad_country = 'KW' where ad_governorate is not null and ad_country is null;
 alter table promotions add column if not exists countries text[] not null default '{}';
+
+-- رسائل نموذج "اتصل بنا" العام
+create table if not exists contact_messages (
+  id bigserial primary key,
+  name text not null,
+  email text not null,
+  topic text not null default 'general',
+  message text not null,
+  ip_hash text,
+  handled boolean not null default false,
+  created_at timestamptz not null default now()
+);
+create index if not exists contact_messages_created_idx on contact_messages (created_at desc);

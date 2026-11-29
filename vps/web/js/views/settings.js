@@ -78,7 +78,8 @@ export async function render(el, params, ctx) {
     <section class="card set-sec soon"><h2>${esc(t('secSoon'))}</h2><p class="muted">${esc(t('soonList'))}</p></section>
     <section class="card set-sec"><h2>${esc(t('privacyPolicy'))}</h2>
       <a class="set-row link" href="/privacy"><span class="grow"><b>${esc(t('privacyPolicy'))}</b></span>${icon('back', { size: 16, cls: 'flip-ltr' })}</a>
-      <a class="set-row link" href="/terms"><span class="grow"><b>${esc(t('termsOfUse'))}</b></span>${icon('back', { size: 16, cls: 'flip-ltr' })}</a></section>
+      <a class="set-row link" href="/terms"><span class="grow"><b>${esc(t('termsOfUse'))}</b></span>${icon('back', { size: 16, cls: 'flip-ltr' })}</a>
+      ${[['/guidelines', 'communityGuidelines'], ['/help', 'helpCenter'], ['/guides', 'creatorGuides'], ['/about', 'aboutUs'], ['/contact', 'contactUs']].map(([h, k]) => `<a class="set-row link" href="${h}"><span class="grow"><b>${esc(t(k))}</b></span>${icon('back', { size: 16, cls: 'flip-ltr' })}</a>`).join('')}</section>
     <p class="muted center sm">جميع الحقوق محفوظة © 2026 وطن النهار</p>
   </div>`;
 

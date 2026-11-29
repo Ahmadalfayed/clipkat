@@ -224,7 +224,8 @@ Object.assign(ar, {
   googleDisabled: 'الدخول بحساب Google غير مفعّل حالياً.',
   googleUnavailable: 'تعذر تحميل زر Google. حدّث الصفحة ثم حاول.',
   googleLinked: 'هذا البريد مرتبط بحساب Google آخر.',
-  privacyPolicy: 'سياسة الخصوصية', termsOfUse: 'شروط الاستخدام'
+  privacyPolicy: 'سياسة الخصوصية', termsOfUse: 'شروط الاستخدام',
+  aboutUs: 'من نحن', creatorGuides: 'أدلة الصنّاع', helpCenter: 'المساعدة', communityGuidelines: 'إرشادات المجتمع', contactUs: 'اتصل بنا'
 });
 Object.assign(en, {
   continueWithGoogle: 'Continue with Google',
@@ -233,7 +234,8 @@ Object.assign(en, {
   googleDisabled: 'Google sign-in is not enabled.',
   googleUnavailable: 'Could not load the Google button. Refresh and try again.',
   googleLinked: 'This email is already linked to a different Google account.',
-  privacyPolicy: 'Privacy policy', termsOfUse: 'Terms of use'
+  privacyPolicy: 'Privacy policy', termsOfUse: 'Terms of use',
+  aboutUs: 'About', creatorGuides: 'Creator guides', helpCenter: 'Help', communityGuidelines: 'Community guidelines', contactUs: 'Contact'
 });
 
 // ===== البث المباشر والمكالمات (© 2026 وطن النهار) =====
