@@ -279,11 +279,13 @@ export async function render(el, params, ctx) {
       ${api.social ? downloadButtonsHTML(s.v, own) : ''}
       ${api.social && own && api.mode !== 'local' ? `<a class="btn block ghost pr-menu" href="#/promote/${s.v.id}" data-m="promote">📣 ${esc(t('promote'))}</a>` : ''}
       ${api.social && own ? `<button class="btn block ghost bad del-video" data-m="delete">${icon('trash', { size: 16 })} ${esc(t('deleteVideo'))}</button>` : ''}
+      ${api.mode !== 'local' && ctx.me?.role === 'admin' && !own ? `<button class="btn block danger" data-m="moddel">${icon('trash', { size: 16 })} حذف المقطع (مشرف)</button><button class="btn block ghost" data-m="modhide">إخفاء المقطع (مشرف)</button><a class="btn block ghost" href="#/moderation/${esc(s.v.userId)}" data-m="modacct">إدارة حساب <bdi dir="ltr">@${esc(s.user?.username)}</bdi></a>` : ''}
       ${api.social && !own ? `<button class="btn block ghost" data-m="report">${esc(t('reportVideo'))}</button><button class="btn block ghost bad" data-m="block">${esc(t('block'))} <bdi dir="ltr">@${esc(s.user?.username)}</bdi></button>` : ''}</div>` });
     sh.body.addEventListener('click', async (e) => {
       const m = e.target.closest('[data-m]')?.dataset.m; if (!m) return; sh.close();
       if (m === 'copy') { try { await navigator.clipboard.writeText(location.href.split('#')[0] + '#/watch/' + s.v.id); } catch {} toast(t('linkCopied')); return; }
-      if (m === 'use' || m === 'promote') return;
+      if (m === 'use' || m === 'promote' || m === 'modacct') return;
+      if (m === 'moddel' || m === 'modhide') { const mod = await import('./moderation.js'); mod.openModActionSheet({ id: s.v.id, caption: s.v.caption, poster: s.v.poster }, { mode: m === 'moddel' ? 'delete' : 'hide', onDone: () => removeSlide(s.v.id) }); return; }
       if (m === 'duet' || m === 'stitch') { if (!(await ctx.requireLogin())) return; ctx.navigate(`#/upload?${m}=${s.v.id}`); return; }
       if (m === 'remixes') { openRemixes(s.v); return; }
       if (m === 'delete') { if (own && await deleteMyVideo(s.v.id)) removeSlide(s.v.id); return; }

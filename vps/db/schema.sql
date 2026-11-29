@@ -738,3 +738,19 @@ create table if not exists contact_messages (
   created_at timestamptz not null default now()
 );
 create index if not exists contact_messages_created_idx on contact_messages (created_at desc);
+
+-- سجل تدقيق إجراءات الإشراف (من حذف/أخفى/حظر، متى، وما السبب). بلا مفاتيح خارجية للمقطع حتى يبقى السجل بعد الحذف.
+create table if not exists moderation_log (
+  id bigserial primary key,
+  admin_id uuid references profiles(id) on delete set null,
+  admin_username text,
+  action text not null,
+  target_user_id uuid,
+  video_id uuid,
+  reason text,
+  note text,
+  meta jsonb not null default '{}'::jsonb,
+  created_at timestamptz not null default now()
+);
+create index if not exists moderation_log_target_idx on moderation_log (target_user_id, created_at desc);
+create index if not exists moderation_log_created_idx on moderation_log (created_at desc);

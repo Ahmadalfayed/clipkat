@@ -28,6 +28,7 @@ import { buildDownloadsRouter } from './downloads.js';
 import { buildPasswordResetRouter } from './password-reset.js';
 import { verifyGoogleIdToken, baseUsernameFromGoogle, uniqueUsername, unusablePasswordHash } from './google.js';
 import { buildPushRouter, pushMessage } from './push.js';
+import { buildModerationRouter, adminDeleteVideo, audit } from './moderation.js';
 
 export const h = (fn) => (req, res, next) => Promise.resolve(fn(req, res, next)).catch(next);
 const need = (v) => { if (!v) throw new HttpError(404, 'notfound'); return v; };
@@ -54,6 +55,7 @@ export function buildRouter() {
   r.use(buildGiftsRouter());        // العملات وهدايا البث (لا علاقة لها بمبيعات المتاجر)
   r.use(buildContactRouter());      // واتساب الإدارة (تحويل 302 — الرقم لا يُعرض للعامة)
   r.use(buildSupportRouter());      // «مساعد كليب كات» — دعم العملاء
+  r.use(buildModerationRouter());   // أدوات الإشراف: الأعضاء ومقاطعهم، الحذف/الإخفاء، الحظر، سجل التدقيق
   r.use(buildPlusRouter());         // اشتراك «كليب كات بلس» الشهري (تنزيل بدون شعار)
   r.use(buildPromoteRouter());      // «روّج فيديوك» — حملات ترويج بالعملات
   // تنزيل المقاطع: نفس قواعد الظهور (خصوصية/حظر/حالة النشر) عبر queryVideos
@@ -463,6 +465,7 @@ export function buildRouter() {
     const v = (await q('select id, user_id, video_path, video_url, poster_url from videos where id = $1', [id])).rows[0];
     if (!v) throw new HttpError(404, 'notfound');
     if (v.user_id !== req.user.id && !req.user.is_admin) throw new HttpError(403, 'forbidden');
+    if (v.user_id !== req.user.id) return res.json(await adminDeleteVideo(req.user, id, { reason: req.query.reason, note: req.query.note }));   // حذف إداري: سجل + إشعار
     const d = await q('delete from videos where id = $1 returning id', [id]);
     if (!d.rowCount) throw new HttpError(404, 'notfound');
     const removed = removeVideoFiles(v);
@@ -913,6 +916,7 @@ export function buildRouter() {
         await c.query('update profiles set is_banned = true, token_version = token_version + 1 where id = $1', [rep.target_user_id]);
       }
       const st = action === 'dismiss' ? 'dismissed' : 'actioned';
+      if (action !== 'dismiss') await audit(c, { admin: req.user, action: action === 'delete_comment' ? 'delete_comment' : action, targetUserId: rep.target_user_id, videoId: rep.video_id, reason: null, note: `report:${rep.reason}`, meta: { reportId: rep.id } });
       await c.query('update reports set status = $1, action = $2, reviewed_by = $3, reviewed_at = now() where id = $4', [st, action, req.user.id, id]);
       return st;
     });

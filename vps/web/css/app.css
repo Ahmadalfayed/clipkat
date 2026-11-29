@@ -963,3 +963,46 @@ body.sup-open .sup-fab { display: none; }
 .cty-search .chips { margin-top: 8px; } .pr-cty-q { margin: 8px 0; } .pr-cty-res { margin-bottom: 4px; }
 .set-row select { max-inline-size: 52vw; text-overflow: ellipsis; } .set-row .grow { min-inline-size: 0; }
 .pkg-price .usd-approx { color: inherit; opacity: .7; } .ad-prof .set-row select { inline-size: min(52vw, 220px); }
+
+/* ===== لوحة الإشراف (© 2026 وطن النهار) ===== */
+.mod-page { padding-bottom: 24px; }
+.mod-search { display: flex; gap: 8px; margin: 8px 0 12px; }
+.mod-search input { flex: 1; min-width: 0; font: inherit; color: var(--text); background: var(--surface2); border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; }
+.mod-ulist, .mod-vlist { display: grid; gap: 10px; }
+.mod-urow { display: flex; align-items: center; gap: 10px; padding: 10px 12px; color: var(--text); text-decoration: none; flex-wrap: wrap; }
+.mod-urow .grow { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.mod-email { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-align: end; unicode-bidi: plaintext; }
+.mod-badges, .mod-meta { display: flex; flex-wrap: wrap; gap: 4px; }
+.pill.bad { background: color-mix(in srgb, var(--danger) 22%, transparent); color: var(--danger); }
+.mod-vcard { display: grid; grid-template-columns: 96px 1fr; gap: 12px; padding: 10px; align-items: start; }
+.mod-vcard[hidden] { display: none !important; }
+.mod-thumb { position: relative; display: block; width: 96px; aspect-ratio: 9 / 16; border: 0; padding: 0; border-radius: 10px; overflow: hidden; background: #000; cursor: pointer; }
+.mod-thumb img { width: 100%; height: 100%; object-fit: cover; }
+.mod-nothumb { display: grid; place-items: center; height: 100%; font-size: 28px; }
+.mod-playic { position: absolute; inset: 0; display: grid; place-items: center; color: #fff; filter: drop-shadow(0 2px 6px rgba(0,0,0,.6)); }
+.mod-vinfo { display: flex; flex-direction: column; gap: 5px; min-width: 0; }
+.mod-vcap { margin: 0; font-weight: 700; overflow-wrap: anywhere; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.mod-vuser { font-weight: 800; font-size: 13px; }
+.mod-acts { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; }
+.mod-profile { padding: 14px; }
+.mod-phead { display: flex; align-items: center; gap: 12px; }
+.mod-phead h2 { margin: 0; font-size: 18px; }
+.mod-phead .grow { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.mod-bio { margin: 10px 0 6px; overflow-wrap: anywhere; }
+.mod-filter { overflow-x: auto; scrollbar-width: none; }
+.mod-filter > * { flex: none; white-space: nowrap; }
+.mod-log { list-style: none; padding: 0; margin: 0; display: grid; gap: 8px; }
+.mod-log li { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; display: flex; flex-direction: column; gap: 2px; }
+.mod-form { display: grid; gap: 12px; }
+.mod-sheet-poster { width: 84px; aspect-ratio: 9 / 16; object-fit: cover; border-radius: 10px; justify-self: center; }
+.mod-warn { margin: 0; font-weight: 700; color: var(--danger); }
+.mod-cap { margin: 0; }
+.mod-reasons { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.mod-reason { display: flex; align-items: center; gap: 8px; padding: 10px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface2); cursor: pointer; font-weight: 700; font-size: 14px; }
+.mod-reason:has(input:checked) { border-color: var(--danger); background: color-mix(in srgb, var(--danger) 14%, var(--surface2)); }
+.mod-form textarea { font: inherit; color: var(--text); background: var(--surface2); border: 1px solid var(--line); border-radius: 12px; padding: 10px; width: 100%; resize: vertical; }
+.mod-sheet-acts { display: grid; gap: 8px; }
+.mod-player video { width: 100%; max-height: 70dvh; border-radius: 12px; background: #000; }
+.admin-mod-link { display: flex; align-items: center; gap: 10px; padding: 14px; margin: 12px 0; text-decoration: none; color: var(--text); border: 1px solid var(--danger); }
+.admin-mod-link b { color: var(--danger); }
+.mod-ulist .card, .mod-vlist .card { margin: 0; }

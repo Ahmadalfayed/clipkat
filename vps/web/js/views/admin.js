@@ -34,6 +34,7 @@ export async function render(el, params, ctx) {
   const now = Date.now();
   el.innerHTML = `<div class="page wide">${pageHead(t('admin'))}
     <div class="demo-banner">${icon('shield', { size: 18 })}<span>${esc(t('demoPay'))}</span></div>
+    ${api.mode !== 'local' ? `<a class="card admin-mod-link" href="#/moderation">${icon('shield', { size: 22 })}<span class="grow"><b>إشراف المحتوى</b><br><small class="muted">ابحث عن أي عضو، افتح حسابه، واحذف أو أخفِ المقاطع المخالفة</small></span>${icon('back', { size: 16, cls: 'flip-ltr' })}</a>` : ''}
     <div class="kpis">
       <div class="kpi"><span>${esc(t('revenue'))}</span><b>${esc(fmtKWD(d.revenue))}</b></div>
       <div class="kpi"><span>${esc(t('activeRentals'))}</span><b>${d.activeStores}</b><small>${d.slots.storesUsed}/${d.slots.storesTotal}</small></div>

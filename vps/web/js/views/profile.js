@@ -36,6 +36,7 @@ export async function render(el, params, ctx) {
         ${!own && api.social && ctx.me && !rel.blockedByMe ? `<a class="btn" href="#/chat/${user.id}">${esc(t('message'))}</a>` : ''}
         <span class="pcall" id="pfCall"></span>
         ${!own && api.social && ctx.me ? `<button class="btn" id="moreBtn" aria-label="${esc(t('more'))}">⋯</button>` : ''}
+        ${!own && api.mode !== 'local' && ctx.me?.role === 'admin' ? `<a class="btn danger" href="#/moderation/${esc(user.id)}">${icon('shield', { size: 16 })} إدارة الحساب</a>` : ''}
       </div>
       ${store && storeActive ? `<a class="store-chip" href="#/store/${store.id}"><img src="${storeLogo(store)}" alt=""><span class="grow"><b>${esc(store.name)}${store.verified ? verifiedBadge(t('verified')) : ''}</b><small>${esc(t('visitStore'))}</small></span>${icon('back', { size: 18, cls: 'flip-ltr' })}</a>` : ''}
       ${own ? `<div class="prow">${ctx.me.role === 'admin' ? `<a class="btn sm ghost" href="#/admin">${icon('chart', { size: 16 })} ${esc(t('admin'))}</a>` : ''}<button class="btn sm ghost" id="logoutBtn">${icon('logout', { size: 16 })} ${esc(t('logout'))}</button>${api.mode === 'local' ? `<button class="btn sm ghost" id="resetBtn">${icon('refresh', { size: 16 })} ${esc(t('resetDemo'))}</button>` : ''}</div>` : ''}
